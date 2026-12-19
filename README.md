@@ -17,7 +17,7 @@ The course is organized in **three modules**. Each module has **4 classes plus 1
 
 | Module | Weeks | Classes | Evaluation |
 |---|---|---|---|
-| Module 1 — _TBD_ | 1–5 | 1–4 | Week 5 |
+| Module 1 — Basics | 1–5 | 1–4 | Week 5 |
 | Module 2 — _TBD_ | 6–10 | 6–9 | Week 10 |
 | Module 3 — _TBD_ | 11–15 | 11–14 | Week 15 |
 | Buffer | 16 | — | — |
@@ -38,11 +38,11 @@ The course is organized in **three modules**. Each module has **4 classes plus 1
 
 ## Schedule
 
-### Module 1 — _TBD_ (Weeks 1–5)
+### Module 1 — Basics (Weeks 1–5)
 
 | Week | Class | Topic | Materials |
 |---|---|---|---|
-| 1 | Class 01 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase01.md) · [notebooks](notebooks/class01) |
+| 1 | Class 01 | Search: BFS to A*, minimax and alpha-beta | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/clase01.html) · [notebook](notebooks/class01/clase01_busqueda_y_juegos.ipynb) · [exercises](notebooks/class01/ejercicios/ejercicios_clase01.ipynb) |
 | 2 | Class 02 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase02.md) · [notebooks](notebooks/class02) |
 | 3 | Class 03 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase03.md) · [notebooks](notebooks/class03) |
 | 4 | Class 04 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase04.md) · [notebooks](notebooks/class04) |

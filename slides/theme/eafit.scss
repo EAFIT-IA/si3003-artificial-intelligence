@@ -1,0 +1,104 @@
+/*-- scss:defaults --*/
+// Identidad visual EAFIT (portada del estilo remark.js de 2026-2)
+// Paleta: blanco / negro / gris, sin color de acento.
+$eafit-black: #111111;
+$eafit-gray-dark: #444444;
+$eafit-gray: #888888;
+$eafit-gray-light: #dddddd;
+
+$body-bg: #ffffff;
+$body-color: $eafit-black;
+$link-color: $eafit-black;
+$font-family-sans-serif: "Calibri", "Candara", "Segoe UI", sans-serif;
+$font-family-monospace: "Consolas", "SFMono-Regular", monospace;
+$presentation-font-size-root: 30px;
+$presentation-heading-font: "Arial", "Helvetica", sans-serif;
+$presentation-heading-color: $eafit-black;
+$presentation-heading-font-weight: 700;
+$presentation-h1-font-size: 1.9em;
+$presentation-h2-font-size: 1.45em;
+$presentation-h3-font-size: 1.1em;
+$code-color: $eafit-black;
+$code-block-bg: #f6f6f6;
+
+/*-- scss:rules --*/
+.reveal .slides section {
+  text-align: left;
+}
+.reveal h1, .reveal h2, .reveal h3 {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.reveal a { text-decoration: underline; }
+
+// Kicker / subtítulo en Consolas, como en el deck de referencia EAFIT
+.kicker {
+  font-family: $font-family-monospace;
+  font-size: 0.6em;
+  color: $eafit-gray-dark;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+// Portada
+#title-slide .title { font-size: 1.8em; }
+#title-slide .subtitle {
+  font-family: $font-family-monospace;
+  font-size: 0.75em;
+  color: $eafit-gray-dark;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+// Divisor de sección: logo centrado arriba
+.reveal section.divider {
+  text-align: center;
+}
+.reveal section.divider h1, .reveal section.divider h2 {
+  text-align: center;
+}
+.reveal section.divider::before {
+  content: "";
+  display: block;
+  width: 200px;
+  height: 64px;
+  margin: 0 auto 1.5em auto;
+  background-image: url("../assets/logo_eafit.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+// Pregunta para la clase (reemplaza .exercise del estilo anterior)
+.question {
+  border-left: 6px solid $eafit-black;
+  background: #f4f4f4;
+  padding: 0.4em 0.8em;
+  margin: 0.6em 0;
+}
+// Idea clave (reemplaza .alert)
+.key {
+  border: 2px solid $eafit-black;
+  padding: 0.4em 0.8em;
+  margin: 0.6em 0;
+}
+
+.caption, .credits {
+  font-family: $font-family-monospace;
+  font-size: 0.5em;
+  color: $eafit-gray-dark;
+}
+.credits {
+  position: absolute;
+  bottom: -0.5em;
+  left: 0;
+}
+
+.reveal .slide-number {
+  font-family: $font-family-monospace;
+  color: $eafit-gray;
+  background: transparent;
+}
+
+.reveal table { font-size: 0.75em; }
+.reveal video { display: block; margin: 0 auto; max-height: 520px; }

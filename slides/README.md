@@ -1,89 +1,50 @@
-# Starter remark.js — estilo EAFIT
+# Diapositivas (Quarto + Reveal.js)
 
-Cero dependencias de Node/npm ni de CDN — remark.js, KaTeX y sus fuentes
-están vendorizados en `assets/`. Solo necesitas Python (o cualquier server
-HTTP estático) para verlo.
+Desde la Clase 01 las diapositivas se escriben en **Quarto** (`claseNN.qmd`) y se publican como presentaciones Reveal.js en GitHub Pages:
+`https://eafit-ia.github.io/si3003-artificial-intelligence/slides/claseNN.html`.
 
-## Cómo verlo
+Las diapositivas remark.js de 2026-2 (`clase00.md`, `index.html`, `css/`, `serve.py`) siguen aquí por ahora y en la rama [`2026-2`](https://github.com/eafit-ia/si3003-artificial-intelligence/tree/2026-2/slides).
 
-`index.html` carga `clase00.md` con el mecanismo interno de remark.js
-(`sourceUrl`), y eso está bloqueado por CORS si simplemente haces
-doble-clic en el HTML (protocolo `file://`). Por eso necesitas un
-servidor HTTP local — pero **no uses `python3 -m http.server` a secas**:
-Python le manda a los `.md` el header `Content-Type: text/markdown` sin
-`charset=utf-8`, y el navegador adivina mal la codificación → tildes/ñ/¿¡
-rotos. Usa el `serve.py` incluido, que fuerza UTF-8 en todo:
+## Estructura
+
+| Ruta | Qué es |
+|---|---|
+| `_quarto.yml` | Configuración común: tema, logo, pie de página, KaTeX local |
+| `theme/eafit.scss` | Identidad visual EAFIT (portada del `css/style.css` de remark) |
+| `claseNN.qmd` | Una presentación por clase |
+| `figures/claseNN/` | Figuras de la clase (la mayoría reutilizadas de 2026-2) |
+| `figures/src/` | Scripts que generan figuras nuevas (matplotlib) |
+| `animations/claseNN.py` | Escenas Manim de la clase |
+| `media/claseNN/` | Videos mp4 renderizados que usan las diapositivas |
+| `assets/` | Logo y KaTeX vendorizados (funciona sin internet) |
+
+## Ver y editar en local
 
 ```bash
-cd curso-ia-slides
-python3 serve.py
+cd slides
+quarto preview clase01.qmd     # recarga al guardar
+quarto render                  # genera _site/ (no se versiona)
 ```
 
-Abre `http://localhost:8000/?p=clase00.md` en el navegador (el `?p=` es
-obligatorio ahora — un solo `index.html` sirve para todo el curso, y eliges
-qué clase cargar por la URL). Cada vez que guardes cambios en `clase00.md`,
-solo tienes que refrescar la pestaña (F5).
+Exportar a PDF: abrir la presentación con `?print-pdf` al final de la URL e imprimir a PDF desde Chrome.
 
-Para la próxima clase: duplicas `clase00.md` → `clase01.md`, y la abres con
-`http://localhost:8000/?p=clase01.md`. No hay que tocar `index.html`.
+## Clases nuevas
 
-## Atajos de teclado (nativos de remark.js)
+1. Copia `clase01.qmd` como `claseNN.qmd` y crea `figures/claseNN/`.
+2. Secciones: `# Título {.divider}`. Notas del profesor: bloque `::: {.notes}`.
+   Cajas: `::: {.question}` (pregunta para la clase) y `::: {.key}` (idea clave).
+   Columnas: `:::: {.columns}` con `::: {.column width="50%"}`.
+3. Videos: `{{< video media/claseNN/Escena.mp4 width="1000" >}}`.
 
-- `→` / `Space` — siguiente slide
-- `←` — slide anterior
-- `P` — **modo presentador**: muestra tus notas (`???`) y el slide actual +
-  siguiente lado a lado, con temporizador
-- `C` — clona la ventana (útil para presentador + proyección en pantallas separadas)
-- Escribe un número + `Enter` — salta a ese slide
+## Animaciones Manim
 
-## Estructura de archivos
-
-```
-curso-ia-slides/
-├── index.html            ← motor: carga remark.js, KaTeX y la clase por ?p=
-├── css/
-│   ├── grid.css            ← columnas genéricas (flexbox), sin nada de marca
-│   └── style.css           ← identidad EAFIT: tipografía, colores, tipos de slide
-├── clase00.md              ← el contenido de la clase (esto es lo que editas semana a semana)
-├── assets/
-│   ├── remark.min.js       ← vendorizado (no depende de CDN ni de internet)
-│   ├── katex.min.js
-│   ├── katex.min.css
-│   ├── auto-render.min.js
-│   ├── fonts/               ← fuentes de KaTeX (requeridas por katex.min.css)
-│   └── logo_eafit.svg       ← PLACEHOLDER — reemplázalo por el logo real
-└── figures/                ← imágenes de la clase (capturas, diagramas, etc.)
+```bash
+pip install manim          # no necesita LaTeX: las escenas usan solo Text
+cd slides/animations
+./render.sh clase01        # renderiza a 1080p y copia los mp4 a ../media/clase01/
 ```
 
-Todo corre 100% local y offline después de la primera carga — no depende de
-que `jsdelivr` o `remarkjs.com` estén arriba el día de tu clase.
+## Publicación
 
-## Mapeo con la sintaxis del deck original de Louppe
-
-| Original (Louppe) | Aquí | Nota |
-|---|---|---|
-| `class: middle, center` | igual | nativo de remark.js, no lo tocamos |
-| `.grid[ .kol-1-2[...] ]` | igual | ya definido en `style.css` |
-| `.width-70[![](...)]`  | igual | ya definido en `style.css` |
-| `class: ..., black-slide` | `class: ..., divider-slide` | **cambio de diseño**: ahora fondo blanco + logo EAFIT, no fondo oscuro |
-| `<iframe ...youtube...>` | `.video-placeholder[ ![](thumb.jpg) ... ]` + link | acordado: captura + hipervínculo, sin iframe embebido |
-| `???` notas | igual | nativo de remark.js |
-| ecuaciones LaTeX | `$...$` / `$$...$$` | vía KaTeX (cargado en `index.html`) |
-
-## Cómo agregar una clase nueva
-
-1. Duplica `clase00.md` → `clase01.md`
-2. Crea `figures/clase01/` para las imágenes de esa clase (cada clase tiene
-   su propia subcarpeta — nunca mezcles imágenes de distintas clases en
-   la misma carpeta, es el mismo patrón que usa Louppe con `figures/lecN/`)
-3. Ábrela con `http://localhost:8000/?p=clase01.md` — no tocas `index.html`,
-   `css/`, ni `assets/`: eso es compartido por todas las clases del curso
-4. Escribe el contenido — reutiliza los patrones del archivo de ejemplo
-   (grid de columnas, divisor de sección, ecuación, código, video)
-
-## Pendiente de tu lado
-
-- Reemplazar `assets/logo_eafit.svg` con el logo real de EAFIT (SVG o PNG)
-- Subir las figuras de `figures/lec0/` que ya tienes, para la Clase 0 real
-- Decirme qué partes del `lecture0.md` original quieres conservar/cortar
-  (quedó pendiente de la conversación anterior)
+El workflow `.github/workflows/slides.yml` renderiza todas las `clase*.qmd` en cada push a `main` que toque `slides/` y publica en GitHub Pages.
+Requisito único: en GitHub, **Settings → Pages → Source = GitHub Actions**.
