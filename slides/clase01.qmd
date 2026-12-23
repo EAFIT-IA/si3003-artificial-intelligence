@@ -1,0 +1,386 @@
+---
+title: "SI3003 - Inteligencia Artificial"
+subtitle: "Clase 01 — Búsqueda: de BFS a A* y juegos adversariales"
+author: "Prof. Juan David Martínez Vargas"
+format:
+  revealjs:
+    toc: false
+---
+
+## Hoy
+
+:::: {.columns}
+::: {.column width="55%"}
+- Bienvenida y mapa del curso (10 min)
+- Problemas de búsqueda
+- Búsqueda no informada: BFS, DFS, UCS
+- Búsqueda informada: heurísticas y A*
+- Búsqueda adversarial: minimax y poda alfa-beta
+- Laboratorio: un jugador de triqui que no pierde
+:::
+::: {.column width="45%"}
+![](figures/clase01/planning-agent.png){width="100%"}
+:::
+::::
+
+::: {.notes}
+Lectura previa (no se da en clase): qué es la IA, agentes racionales y PEAS
+(ver Russell & Norvig cap. 1–2). Hoy arrancamos directamente en búsqueda.
+:::
+
+# Bienvenida {.divider}
+
+## El curso en tres módulos
+
+| Módulo | Semanas | Tema |
+|---|---|---|
+| 1 · Fundamentos | 1–5 | Búsqueda, optimización, incertidumbre, aprendizaje por refuerzo |
+| 2 · Aprendizaje | 6–10 | Fundamentos de deep learning (NVIDIA DLI) |
+| 3 · IA moderna | 11–15 | LLMs, RAG, agentes, evaluación |
+| Colchón | 16 | Reposición si hace falta |
+
+Cada módulo: **4 clases + 1 semana de evaluación**.
+
+::: {.key}
+Cada clase: diapositivas + **un notebook que se termina en clase** + **3 ejercicios cortos** de tarea (~45 min en total), con pruebas automáticas.
+:::
+
+## Un agente que planifica
+
+:::: {.columns}
+::: {.column width="55%"}
+Un agente **basado en objetivos**:
+
+1. genera secuencias de acciones,
+2. predice los estados a los que llevan,
+3. revisa si alguno cumple el objetivo,
+4. ejecuta la primera acción de la mejor secuencia.
+
+Eso, formalizado, es un **problema de búsqueda**.
+:::
+::: {.column width="45%"}
+![](figures/clase01/agent-environment.svg){width="100%"}
+:::
+::::
+
+::: {.notes}
+Supuestos de hoy: un solo agente (o dos que se turnan en juegos), entorno observable,
+determinístico y conocido.
+:::
+
+# Problemas de búsqueda {.divider}
+
+## Componentes de un problema de búsqueda
+
+- **Estados**: una representación del agente y su entorno.
+- **Estado inicial** $s_0$.
+- **Acciones** disponibles en cada estado: $\text{acciones}(s)$.
+- **Modelo de transición**: $s' = \text{resultado}(s, a)$.
+- **Prueba de objetivo**: ¿es $s$ un estado meta?
+- **Costo de paso** $c(s, a, s') > 0$; el costo de un camino es la suma.
+
+Una **solución** es una secuencia de acciones de $s_0$ a una meta; la **óptima** tiene el menor costo.
+
+![](figures/clase01/pacman-successor.png){fig-align="center" height="170px"}
+
+::: {.credits}
+Créditos: CS188, UC Berkeley.
+:::
+
+## Ejemplo: viajando por Rumania
+
+:::: {.columns}
+::: {.column width="62%"}
+![](figures/clase01/romania.svg){width="100%"}
+:::
+::: {.column width="38%"}
+- Estado: la ciudad actual
+- $s_0$ = Arad
+- Acciones: ir a una ciudad vecina
+- Meta: Bucarest
+- Costo de paso: km de la carretera
+:::
+::::
+
+::: {.credits}
+Russell & Norvig, *AIMA* 4.ª ed., cap. 3.
+:::
+
+## Los problemas de búsqueda son modelos
+
+:::: {.columns}
+::: {.column width="50%"}
+Pac-Man come todos los puntos:
+
+- Estado: posición $(x, y)$ + qué puntos quedan
+- Acciones: N, S, E, O
+- Meta: no quedan puntos
+
+::: {.question}
+Hay 120 posiciones, 30 puntos, 12 posiciones por fantasma (2 fantasmas) y 4 orientaciones.
+¿Cuántos estados del mundo? ¿Cuántos estados de búsqueda?
+:::
+:::
+::: {.column width="50%"}
+![](figures/clase01/pacman-size.png){width="100%"}
+:::
+::::
+
+::: {.notes}
+Mundo: 120 × 2^30 × 12^2 × 4. Búsqueda (comer puntos): 120 × 2^30.
+La abstracción decide qué tan grande es el problema.
+:::
+
+## Búsqueda en grafo: un solo algoritmo
+
+```{.python}
+def buscar(problema, frontera):
+    frontera.push(nodo(problema.inicial))
+    explorados = set()
+    while frontera:
+        n = frontera.pop()                     # ¿cuál sale primero?
+        if problema.es_meta(n.estado):
+            return n.camino()
+        explorados.add(n.estado)
+        for a in problema.acciones(n.estado):
+            hijo = nodo(problema.resultado(n.estado, a), padre=n, accion=a)
+            if hijo.estado not in explorados:
+                frontera.push(hijo)
+```
+
+::: {.key}
+Ya conocen BFS y DFS de estructuras de datos. Lo único que cambia entre algoritmos es **qué estructura es la frontera**.
+:::
+
+## Tres fronteras, tres algoritmos
+
+| Frontera | Algoritmo | ¿Completo? | ¿Óptimo? | Tiempo | Memoria |
+|---|---|---|---|---|---|
+| Pila (LIFO) | DFS | Solo sin ciclos | No | $O(b^m)$ | $O(bm)$ |
+| Cola (FIFO) | BFS | Sí | Solo con costos iguales | $O(b^d)$ | $O(b^d)$ |
+| Cola de prioridad por $g(n)$ | UCS | Sí, si $c \geq \epsilon > 0$ | Sí | $O(b^{C^*/\epsilon})$ | $O(b^{C^*/\epsilon})$ |
+
+$b$: factor de ramificación · $d$: profundidad de la mejor solución · $m$: profundidad máxima · $C^*$: costo óptimo
+
+![](figures/clase01/ucs-issues.png){fig-align="center" height="200px"}
+
+::: {.caption}
+UCS explora en todas las direcciones: no sabe dónde está la meta.
+:::
+
+::: {.notes}
+Repaso rápido: no recorrer cada algoritmo paso a paso; lo practicaron en estructuras de datos.
+Enfatizar que UCS explora en todas las direcciones (figura derecha): motivación para heurísticas.
+:::
+
+# Búsqueda informada {.divider}
+
+## Heurísticas
+
+Una **heurística** $h(n)$ estima el costo del camino más barato de $n$ a una meta:
+
+- $h(n) \geq 0$, y $h(\text{meta}) = 0$.
+- Se diseña para un problema **particular**.
+
+![](figures/clase01/heuristic-pacman.png){fig-align="center" height="250px"}
+
+**Búsqueda voraz (greedy)**: expandir el nodo con menor $h(n)$. Rápida, pero **no es óptima**.
+
+::: {.credits}
+Créditos: CS188, UC Berkeley.
+:::
+
+## A*: lo mejor de UCS y de greedy
+
+:::: {.columns}
+::: {.column width="55%"}
+- UCS ordena por el costo hacia atrás $g(n)$.
+- Greedy ordena por el costo hacia adelante $h(n)$.
+- **A\*** ordena por la suma:
+
+$$f(n) = g(n) + h(n)$$
+
+$f(n)$ estima el costo de la mejor solución que pasa por $n$.
+
+Propuesto en **1968** para el robot Shakey (SRI).
+:::
+::: {.column width="45%"}
+![](figures/clase01/shakey.jpg){height="430px"}
+:::
+::::
+
+## A* en Rumania
+
+![](figures/clase01/as-progress2.png){fig-align="center" width="70%"}
+
+::: {.question}
+¿Por qué A* no se detiene cuando Bucarest entra a la frontera, sino cuando **sale**?
+:::
+
+## Heurísticas admisibles
+
+$h$ es **admisible** si nunca sobreestima: $0 \leq h(n) \leq h^*(n)$.
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figures/clase01/admissible.png){width="85%"}
+
+Manhattan es admisible en una grilla.
+:::
+::: {.column width="50%"}
+**Cómo inventar una:** resolver un **problema relajado** (quitar restricciones).
+
+![](figures/clase01/admissible-relax.png){width="85%"}
+:::
+::::
+
+**Consistencia** (para búsqueda en grafo): $h(n) \leq c(n, a, n') + h(n')$. Toda heurística consistente es admisible.
+
+## A* es óptimo (con $h$ admisible)
+
+:::: {.columns}
+::: {.column width="62%"}
+Sea $A$ una meta óptima, $B$ una subóptima en la frontera y $n$ un ancestro de $A$ en la frontera.
+
+- $f(n) = g(n) + h(n) \leq g(A) = f(A)$ (admisibilidad)
+- $f(A) = g(A) < g(B) = f(B)$ ($B$ es subóptima, $h = 0$ en metas)
+
+Así que $f(n) \leq f(A) < f(B)$: todo ancestro de $A$, y $A$ mismo, sale antes que $B$.
+:::
+::: {.column width="38%"}
+![](figures/clase01/astar-proof2.png){width="100%"}
+:::
+::::
+
+## Contornos: UCS vs. A*
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figures/clase01/contours-ucs.png){width="95%"}
+
+UCS: bandas circulares alrededor del inicio.
+:::
+::: {.column width="50%"}
+![](figures/clase01/contours-as.png){width="95%"}
+
+A*: las bandas se estiran hacia la meta.
+:::
+::::
+
+## Carrera de fronteras
+
+{{< video media/clase01/CarreraFrontera.mp4 width="1000" >}}
+
+::: {.notes}
+Pausar al final: BFS cruza el pantano (costo 32); UCS y A* lo rodean (costo 16),
+pero A* expande 60 celdas contra 104 de UCS.
+Si sobra tiempo: abrir search_tree_explorer.html en vivo.
+:::
+
+# Búsqueda adversarial {.divider}
+
+## Juegos como búsqueda
+
+Dos jugadores que se turnan: **MAX** (nosotros) y **MIN** (el oponente).
+
+- $s_0$, $\text{jugador}(s)$, $\text{acciones}(s)$, $\text{resultado}(s, a)$
+- **Prueba terminal**: ¿se acabó el juego?
+- **Utilidad** $u(s)$ en los estados terminales (ej. +1, 0, −1)
+
+![](figures/clase01/tictactoe-tree.svg){fig-align="center" width="62%"}
+
+## Minimax
+
+$$
+\text{minimax}(s) =
+\begin{cases}
+u(s) & \text{si } s \text{ es terminal}\\
+\max_a \text{minimax}(\text{resultado}(s,a)) & \text{si juega MAX}\\
+\min_a \text{minimax}(\text{resultado}(s,a)) & \text{si juega MIN}
+\end{cases}
+$$
+
+![](figures/clase01/minimax-tree-leaves.svg){fig-align="center" width="72%"}
+
+::: {.question}
+¿Qué valor tiene la raíz? ¿Qué jugada elige MAX?
+:::
+
+## Minimax: los valores suben
+
+{{< video media/clase01/MinimaxBackup.mp4 width="1000" >}}
+
+Minimax es un DFS completo: tiempo $O(b^m)$, memoria $O(bm)$. En ajedrez, $b \approx 35$, $m \approx 100$: imposible.
+
+## Poda alfa-beta
+
+- $\alpha$: el mejor valor que **MAX** ya tiene garantizado en el camino actual.
+- $\beta$: el mejor valor que **MIN** ya tiene garantizado.
+- Si en un nodo MIN el valor cae a $\leq \alpha$, MAX nunca vendrá aquí: **se poda** el resto.
+
+![](figures/clase01/alphabeta-tree.svg){fig-align="center" width="60%"}
+
+## Alfa-beta paso a paso
+
+{{< video media/clase01/PodaAlfaBeta.mp4 width="1000" >}}
+
+Mismo valor que minimax. Con buen orden de jugadas: $O(b^{m/2})$, el doble de profundidad con el mismo tiempo.
+
+## Juegos reales: cortar la búsqueda
+
+Ni con alfa-beta llegamos al final del árbol en ajedrez. Solución:
+
+- **Límite de profundidad**: buscar solo $d$ jugadas adelante.
+- **Función de evaluación** $\text{eval}(s)$ en vez de $u(s)$: estima qué tan buena es una posición.
+  - Ajedrez: $\text{eval}(s) = 9 \cdot \Delta\text{damas} + 5 \cdot \Delta\text{torres} + 3 \cdot \Delta\text{alfiles} + \dots$
+
+::: {.key}
+Una función de evaluación es una **heurística** para juegos. En el Módulo 2 veremos cómo **aprenderla** con una red neuronal (AlphaZero).
+:::
+
+# Laboratorio {.divider}
+
+## Laboratorio (40 min)
+
+[Abrir en Colab](https://colab.research.google.com/github/eafit-ia/si3003-artificial-intelligence/blob/main/notebooks/class01/clase01_busqueda_y_juegos.ipynb){.external target="_blank"} · `notebooks/class01/clase01_busqueda_y_juegos.ipynb`
+
+1. **Laberintos (10 min)**: compara BFS y A* con un menú; observa las celdas expandidas.
+2. **Triqui (30 min)**: implementa `minimax` y `alfabeta`, y juega contra tu agente.
+
+Criterio: tu agente **nunca pierde**, y alfa-beta expande menos nodos que minimax.
+
+## Tarea: 3 ejercicios cortos (~45 min)
+
+`notebooks/class01/ejercicios/ejercicios_clase01.ipynb`
+
+| # | Función | Qué practica |
+|---|---|---|
+| 1 | `astar(grafo, h, inicio, meta)` | A* con reconstrucción de camino |
+| 2 | `es_admisible(grafo, h, meta)` | Costos reales con Dijkstra y admisibilidad |
+| 3 | `alfabeta(arbol)` | Valor minimax y hojas podadas |
+
+Cada ejercicio trae su firma, un ejemplo y pruebas públicas. Se califica con pruebas ocultas.
+
+## Resumen
+
+- Un problema de búsqueda es un **modelo**: estados, acciones, transición, meta, costo.
+- BFS, DFS y UCS son el mismo algoritmo con distinta **frontera**.
+- **A\*** ($f = g + h$) es óptimo con una heurística admisible y expande mucho menos que UCS.
+- En juegos, **minimax** elige la jugada con el mejor peor caso; **alfa-beta** da el mismo resultado podando.
+
+**Lecturas**: Russell & Norvig, cap. 3.1–3.5 y 5.1–5.3 · CS50 AI, Lecture 0.
+
+**Próxima clase**: optimización, de la búsqueda local al descenso por gradiente.
+
+## Opcional: Monte Carlo Tree Search
+
+Cuando el árbol es enorme y no hay buena función de evaluación (Go: $b \approx 250$):
+
+1. **Selección**: bajar por el árbol eligiendo con UCB1, $\;\bar{x}_i + c\sqrt{\ln N / n_i}$
+2. **Expansión**: agregar un hijo nuevo.
+3. **Simulación**: jugar al azar hasta el final.
+4. **Retropropagación**: actualizar victorias y visitas en el camino.
+
+Equilibra **explotar** jugadas con buen promedio y **explorar** jugadas poco probadas: la misma idea que veremos en aprendizaje por refuerzo (Clase 04). AlphaGo = MCTS + redes neuronales.
+
+Para profundizar: Russell & Norvig 5.4 y la sección opcional del notebook.

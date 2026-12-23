@@ -1,0 +1,47 @@
+name: Publicar diapositivas
+
+on:
+  push:
+    branches: [main]
+    paths: ["slides/**", ".github/workflows/slides.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Renderizar
+        run: quarto render slides
+      - name: Armar el sitio
+        run: |
+          mkdir -p public/slides
+          cp -r slides/_site/. public/slides/
+          cat > public/index.html <<'HTML'
+          <!DOCTYPE html><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=https://github.com/eafit-ia/si3003-artificial-intelligence">
+          <title>SI3003</title>
+          HTML
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

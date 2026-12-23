@@ -19,3 +19,8 @@ runs/
 
 # Thumbs
 Thumbs.db
+
+# Quarto
+slides/_site/
+slides/.quarto/
+/.quarto/

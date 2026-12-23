@@ -1,0 +1,34 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - "clase*.qmd"
+  resources:
+    - "assets/logo_eafit.svg"
+    - "assets/katex.min.js"
+    - "assets/katex.min.css"
+    - "assets/auto-render.min.js"
+    - "assets/fonts/"
+
+lang: es
+
+format:
+  revealjs:
+    theme: [default, theme/eafit.scss]
+    slide-number: true
+    width: 1280
+    height: 720
+    margin: 0.06
+    logo: assets/logo_eafit.svg
+    footer: "SI3003 · Inteligencia Artificial · EAFIT"
+    html-math-method:
+      method: katex
+      url: assets/   # KaTeX vendorizado: funciona sin internet en el salón
+    preview-links: auto
+    chalkboard: false
+    transition: none
+    code-line-numbers: false
+    pdf-separate-fragments: false
+
+execute:
+  freeze: auto
