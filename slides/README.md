@@ -6,7 +6,7 @@ HTTP estático) para verlo.
 
 ## Cómo verlo
 
-`index.html` carga `clase0.md` con el mecanismo interno de remark.js
+`index.html` carga `clase00.md` con el mecanismo interno de remark.js
 (`sourceUrl`), y eso está bloqueado por CORS si simplemente haces
 doble-clic en el HTML (protocolo `file://`). Por eso necesitas un
 servidor HTTP local — pero **no uses `python3 -m http.server` a secas**:
@@ -19,13 +19,13 @@ cd curso-ia-slides
 python3 serve.py
 ```
 
-Abre `http://localhost:8000/?p=clase0.md` en el navegador (el `?p=` es
+Abre `http://localhost:8000/?p=clase00.md` en el navegador (el `?p=` es
 obligatorio ahora — un solo `index.html` sirve para todo el curso, y eliges
-qué clase cargar por la URL). Cada vez que guardes cambios en `clase0.md`,
+qué clase cargar por la URL). Cada vez que guardes cambios en `clase00.md`,
 solo tienes que refrescar la pestaña (F5).
 
-Para la próxima clase: duplicas `clase0.md` → `clase1.md`, y la abres con
-`http://localhost:8000/?p=clase1.md`. No hay que tocar `index.html`.
+Para la próxima clase: duplicas `clase00.md` → `clase01.md`, y la abres con
+`http://localhost:8000/?p=clase01.md`. No hay que tocar `index.html`.
 
 ## Atajos de teclado (nativos de remark.js)
 
@@ -44,7 +44,7 @@ curso-ia-slides/
 ├── css/
 │   ├── grid.css            ← columnas genéricas (flexbox), sin nada de marca
 │   └── style.css           ← identidad EAFIT: tipografía, colores, tipos de slide
-├── clase0.md              ← el contenido de la clase (esto es lo que editas semana a semana)
+├── clase00.md              ← el contenido de la clase (esto es lo que editas semana a semana)
 ├── assets/
 │   ├── remark.min.js       ← vendorizado (no depende de CDN ni de internet)
 │   ├── katex.min.js
@@ -72,11 +72,11 @@ que `jsdelivr` o `remarkjs.com` estén arriba el día de tu clase.
 
 ## Cómo agregar una clase nueva
 
-1. Duplica `clase0.md` → `clase1.md`
-2. Crea `figures/clase1/` para las imágenes de esa clase (cada clase tiene
+1. Duplica `clase00.md` → `clase01.md`
+2. Crea `figures/clase01/` para las imágenes de esa clase (cada clase tiene
    su propia subcarpeta — nunca mezcles imágenes de distintas clases en
    la misma carpeta, es el mismo patrón que usa Louppe con `figures/lecN/`)
-3. Ábrela con `http://localhost:8000/?p=clase1.md` — no tocas `index.html`,
+3. Ábrela con `http://localhost:8000/?p=clase01.md` — no tocas `index.html`,
    `css/`, ni `assets/`: eso es compartido por todas las clases del curso
 4. Escribe el contenido — reutiliza los patrones del archivo de ejemplo
    (grid de columnas, divisor de sección, ecuación, código, video)

@@ -28,14 +28,14 @@ class UTF8Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # Nunca cachear: evita que el navegador "se demore en reaccionar"
-        # a cambios en clase0.md/css/figuras mientras editas en vivo.
+        # a cambios en clase00.md/css/figuras mientras editas en vivo.
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
 
 
 with socketserver.TCPServer(("", PORT), UTF8Handler) as httpd:
     print(f"Sirviendo en http://localhost:{PORT}  (Ctrl+C para parar)")
-    print(f"Abre: http://localhost:{PORT}/?p=clase0.md")
+    print(f"Abre: http://localhost:{PORT}/?p=clase00.md")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
