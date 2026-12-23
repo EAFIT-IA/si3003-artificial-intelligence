@@ -16,7 +16,7 @@ This is the plan for the redesigned course: 16 weeks of one 3-hour session, orga
 | 8 | 2 Learning | 08 | Pretrained models | Pending |
 | 9 | 2 Learning | 09 | Attention and Transformers | Pending |
 | 10 | 2 Learning | Eval | Module 2 evaluation | Pending |
-| 11 | 3 Modern | 11 | Large language models | Pending |
+| 11 | 3 Modern | 11 | Large language models | Done |
 | 12 | 3 Modern | 12 | Retrieval-augmented generation (RAG) | Pending |
 | 13 | 3 Modern | 13 | Agents | Pending |
 | 14 | 3 Modern | 14 | Evaluating LLM systems (evals) | Pending |

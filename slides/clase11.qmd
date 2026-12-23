@@ -1,0 +1,467 @@
+---
+resources:
+  - media/clase11/*.mp4
+title: "SI3003 - Inteligencia Artificial"
+subtitle: "Clase 11 — Modelos de lenguaje: de predecir texto a conversar"
+author: "Prof. Juan David Martínez Vargas"
+format:
+  revealjs:
+    toc: false
+---
+
+## Hoy
+
+:::: {.columns}
+::: {.column width="50%"}
+- El texto como predicción
+- Tokens y embeddings
+- Repaso: atención y bloque Transformer
+- Decodificación: elegir el siguiente token
+- De predictor a asistente
+- Laboratorio: un asistente que no sabe nada de la empresa
+:::
+::: {.column width="50%"}
+![](figures/clase11/prediccion.svg){width="100%"}
+:::
+::::
+
+::: {.notes}
+Primera clase del Módulo 3. Plan: 15 min predicción, 30 tokens y embeddings, 10 repaso de atención,
+30 decodificación, 10 descanso, 25 entrenamiento, 60 laboratorio.
+Las probabilidades de las figuras son ilustrativas; salen de logits escritos a mano.
+:::
+
+## El hilo del Módulo 3
+
+Un mismo caso en cuatro clases: el **asistente de una empresa ficticia**, CloudSync.
+
+| Clase | Pregunta | Qué le agregamos al asistente |
+|---|---|---|
+| **11 · LLMs** | ¿Cómo genera texto y por qué inventa? | Nada: el modelo solo |
+| 12 · RAG | ¿Cómo le damos nuestros documentos? | Búsqueda de contexto |
+| 13 · Agentes | ¿Cómo hace cosas, además de responder? | Herramientas y un ciclo |
+| 14 · Evaluación | ¿Cómo sabemos si funciona? | Pruebas y métricas |
+
+# El texto como predicción {.divider}
+
+## Un modelo de lenguaje asigna probabilidades
+
+Dado un contexto, un modelo de lenguaje da una **distribución sobre el siguiente token**:
+
+$$P(x_{t+1} \mid x_1, \dots, x_t)$$
+
+:::: {.columns}
+::: {.column width="50%"}
+**Cadena de Markov (Clase 03)**
+
+- Solo mira el último estado: $P(x_{t+1} \mid x_t)$
+- Una tabla de conteos
+- «en el» → olvidó de quién hablábamos
+:::
+::: {.column width="50%"}
+**LLM**
+
+- Mira todo el contexto disponible
+- Una red neuronal en vez de una tabla
+- La misma idea: predecir el siguiente
+:::
+::::
+
+::: {.question}
+Con vocabulario de 50 000 palabras, ¿cuántas filas tendría una tabla que mire las últimas 3?
+:::
+
+::: {.notes}
+50 000^3 = 1.25 × 10^14 filas: imposible de llenar con conteos. Por eso una red que generaliza.
+:::
+
+## Generar es repetir
+
+```{=html}
+<video controls preload="auto" width="920" height="517" src="media/clase11/BucleSiguienteToken.mp4"></video>
+```
+
+## La probabilidad de un texto completo
+
+Por la regla de la cadena:
+
+$$P(x_1, \dots, x_n) = \prod_{t=1}^{n} P(x_t \mid x_1, \dots, x_{t-1})$$
+
+El entrenamiento minimiza la **entropía cruzada**: que el token real reciba alta probabilidad.
+
+$$\mathcal{L} = -\frac{1}{n}\sum_{t=1}^{n} \log P(x_t \mid x_{<t})$$
+
+::: {.key}
+Las etiquetas salen del mismo texto: el siguiente token **es** la respuesta correcta. Por eso se puede entrenar con enormes cantidades de texto sin anotarlo a mano.
+:::
+
+## La tubería completa
+
+![](figures/clase11/tuberia.svg){fig-align="center" width="100%"}
+
+::: {.caption}
+Los identificadores de los tokens son de ejemplo.
+:::
+
+# Tokens y embeddings {.divider}
+
+## ¿Por qué no palabras ni letras?
+
+| Unidad | Vocabulario | Problema |
+|---|---|---|
+| Palabras | Enorme | ¿Qué hacer con «desparametrizar» si nunca apareció? |
+| Letras | Muy pequeño | Secuencias larguísimas; cada letra dice poco |
+| **Subpalabras** | Decenas o cientos de miles | Equilibrio: lo frecuente entero, lo raro en pedazos |
+
+Consecuencias prácticas:
+
+- Pagamos y medimos el contexto en **tokens**, no en palabras.
+- El modelo no «ve» letras. Por eso puede fallar al contar las erres de una palabra.
+- El mismo texto puede costar más tokens en unos idiomas que en otros.
+
+## Byte-pair encoding (BPE)
+
+```{=html}
+<video controls preload="auto" width="920" height="517" src="media/clase11/FusionBPE.mp4"></video>
+```
+
+::: {.notes}
+Pausar en la primera fusión y preguntar cuál será la segunda antes de seguir.
+Conteos: s+a aparece 5+4+3 = 12; c+a aparece 5+3+2 = 10; ca+sa aparece 5+3 = 8.
+:::
+
+## BPE a mano
+
+:::: {.columns}
+::: {.column width="55%"}
+1. Empezar con caracteres (o bytes).
+2. Contar todos los pares vecinos, con su frecuencia.
+3. Fusionar el par más frecuente en un símbolo nuevo.
+4. Repetir hasta tener el vocabulario deseado.
+
+::: {.question}
+Después de tres fusiones quedan `casa`×5, `c o sa`×4, `casa d o`×3 y `ca s o`×2. ¿Cuál es la cuarta?
+:::
+:::
+::: {.column width="45%"}
+| Fusión | Conteo |
+|---|---|
+| `s` + `a` → `sa` | 5 + 4 + 3 = 12 |
+| `c` + `a` → `ca` | 5 + 3 + 2 = 10 |
+| `ca` + `sa` → `casa` | 5 + 3 = 8 |
+| ¿? | |
+:::
+::::
+
+::: {.notes}
+Empate con conteo 4: c+o y o+sa. Se necesita una regla de desempate; en el ejercicio usamos orden alfabético (c, o).
+:::
+
+## Embeddings: de identificador a vector
+
+:::: {.columns}
+::: {.column width="50%"}
+- El identificador 9031 no significa nada por sí solo.
+- Una tabla aprendida lo convierte en un **vector**: su embedding.
+- Tokens que aparecen en contextos parecidos terminan **cerca**.
+
+$$\cos(u, v) = \frac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}$$
+
+En la Clase 12 usaremos esta cercanía para **buscar documentos por significado**.
+:::
+::: {.column width="50%"}
+![](figures/clase11/embeddings.svg){width="100%"}
+
+::: {.caption}
+Dibujo ilustrativo en 2D; los vectores reales tienen cientos o miles de dimensiones.
+:::
+:::
+::::
+
+# Repaso: atención {.divider}
+
+## Cada token mira hacia atrás
+
+:::: {.columns}
+::: {.column width="52%"}
+$$\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V$$
+
+- **Q**: qué busca cada token
+- **K**: qué ofrece cada token
+- **V**: qué información entrega
+- **M**: máscara causal, $-\infty$ en el futuro
+
+::: {.question}
+¿Qué pasaría en el entrenamiento si quitamos la máscara?
+:::
+:::
+::: {.column width="48%"}
+![](figures/clase11/mascara.svg){height="470px"}
+:::
+::::
+
+::: {.notes}
+Lo vieron en la Clase 09. Sin máscara, el modelo copia el token que debe predecir: pérdida casi cero y no aprende nada útil.
+Los pesos de la figura son ilustrativos; cada fila suma 1.
+:::
+
+## El bloque que se repite
+
+:::: {.columns}
+::: {.column width="40%"}
+![](figures/clase11/bloque.svg){height="520px"}
+:::
+::: {.column width="60%"}
+- **Atención**: mezcla información **entre** tokens.
+- **Feed-forward**: transforma **cada** token por separado.
+- Conexiones residuales y normalización en cada paso (no dibujadas).
+- La última posición produce los **logits** del siguiente token.
+
+::: {.key}
+Comparar todos los tokens entre sí cuesta $O(n^2)$ en el largo del contexto. Un contexto largo no es gratis.
+:::
+:::
+::::
+
+# Decodificación {.divider}
+
+## El modelo da probabilidades; nosotros elegimos
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figures/clase11/prediccion.svg){width="100%"}
+:::
+::: {.column width="50%"}
+**Voraz (greedy)**: siempre el más probable.
+
+$$x_{t+1} = \arg\max_w P(w \mid x_{\leq t})$$
+
+**Muestreo**: sortear según las probabilidades.
+
+::: {.question}
+Voraz elige lo mejor en cada paso. ¿Garantiza el texto más probable?
+:::
+:::
+::::
+
+::: {.notes}
+No: igual que la búsqueda voraz de la Clase 01. Ejemplo: 0.5 × 0.4 = 0.20 contra 0.3 × 0.9 = 0.27.
+Beam search guarda B candidatos a la vez; útil en traducción, repetitivo en texto abierto.
+:::
+
+## Temperatura
+
+$$P_T(w) = \frac{e^{z_w / T}}{\sum_{w'} e^{z_{w'} / T}}$$
+
+![](figures/clase11/temperatura.svg){fig-align="center" width="95%"}
+
+$T \to 0$ se vuelve voraz. $T > 1$ aplana la distribución.
+
+## La temperatura en movimiento
+
+```{=html}
+<video controls preload="auto" width="920" height="517" src="media/clase11/Temperatura.mp4"></video>
+```
+
+## Cortar la cola: top-k y top-p
+
+![](figures/clase11/topk-topp.svg){.nostretch fig-align="center" width="72%"}
+
+- **top-k**: sortear entre los $k$ más probables. Tamaño fijo.
+- **top-p**: sortear en el conjunto más pequeño cuya suma llega a $p$. **Se adapta**: pocos tokens si el modelo está seguro, muchos si duda.
+
+Después de cortar, se renormaliza para que sume 1.
+
+## ¿Qué configuración uso?
+
+| Tarea | Punto de partida |
+|---|---|
+| Extraer datos, clasificar, código | $T$ cerca de 0 |
+| Responder preguntas | $T$ baja o media, con top-p |
+| Lluvia de ideas, escritura | $T$ cerca de 1, con top-p |
+
+::: {.key}
+Son puntos de partida, no reglas. Y **temperatura 0 no significa correcto**: solo significa que siempre elige lo más probable.
+:::
+
+## ¿Por qué inventan los modelos?
+
+El modelo optimiza **texto probable**, no texto verdadero.
+
+> «El plan Enterprise de CloudSync cuesta \$ ___ al mes»
+
+Ahí cabe un número. El modelo pondrá uno plausible, aunque nunca haya visto ese precio.
+
+| Tipo | Ejemplo |
+|---|---|
+| Contradice lo que le dimos | El documento dice 3 días; responde 5 |
+| No se puede verificar | Cita una política que no existe |
+
+::: {.question}
+Si repito la pregunta 10 veces y siempre da el mismo precio, ¿es cierto?
+:::
+
+::: {.notes}
+No. La consistencia mide seguridad del modelo, no verdad. Si las respuestas varían mucho, sí es buena señal de alarma.
+En el laboratorio lo comprueban.
+:::
+
+# De predictor a asistente {.divider}
+
+## Tres etapas
+
+![](figures/clase11/entrenamiento.svg){fig-align="center" width="100%"}
+
+::: {.question}
+A un modelo **base** le escribes «¿Cuál es la capital de Francia?». ¿Por qué podría responder con otra pregunta?
+:::
+
+::: {.notes}
+Porque completa texto: en la web, esa frase suele estar en una lista de preguntas de un examen.
+:::
+
+## La conversación también es texto
+
+La API recibe una lista de mensajes:
+
+```{.python}
+mensajes = [
+    {"role": "system", "content": "Eres el asistente de CloudSync."},
+    {"role": "user",   "content": "¿Cuánto cuesta el plan Enterprise?"},
+]
+```
+
+Una **plantilla de chat** la convierte en una sola secuencia, con tokens especiales:
+
+```{.text}
+<|system|> Eres el asistente de CloudSync. <|fin|>
+<|user|> ¿Cuánto cuesta el plan Enterprise? <|fin|>
+<|assistant|>
+```
+
+El modelo solo sigue prediciendo desde ahí. **No tiene memoria**: en cada turno reenviamos todo el historial.
+
+::: {.caption}
+Formato simplificado; cada familia de modelos usa sus propios tokens especiales.
+:::
+
+## RLHF: generar texto es un MDP
+
+| MDP (Clase 04) | En un LLM |
+|---|---|
+| Estado $s_t$ | El prompt más lo escrito hasta ahora |
+| Acción $a_t$ | El siguiente token |
+| Transición | Agregar el token (determinística) |
+| Política $\pi_\theta(a \mid s)$ | El propio LLM |
+| Recompensa | Una nota al **final** de la respuesta |
+
+La nota viene de un **modelo de recompensa**, entrenado con comparaciones humanas: «A es mejor que B».
+
+::: {.question}
+¿Por qué aquí no sirve la tabla Q de la Clase 04?
+:::
+
+::: {.notes}
+Estados: todas las secuencias posibles. Acciones: decenas de miles. Por eso se optimiza la política directamente (PPO, GRPO).
+:::
+
+## El riesgo: optimizar la nota, no la calidad
+
+$$\max_\theta \;\; \mathbb{E}\big[\,r(x, y)\,\big] \;-\; \beta \, D_{\text{KL}}\big(\pi_\theta \,\Vert\, \pi_{\text{ref}}\big)$$
+
+- $r$ es una **aproximación** de lo que la gente prefiere.
+- El modelo puede aprender a complacer: respuestas largas, seguras, aduladoras.
+- El segundo término evita que se aleje demasiado del modelo de la etapa 2.
+
+::: {.key}
+Cuando una medida se vuelve el objetivo, deja de ser una buena medida. Volveremos a esto en la Clase 14.
+:::
+
+## Si alcanza el tiempo: recompensas verificables
+
+¿Y si en vez de una opinión hay una **respuesta comprobable**?
+
+- Matemáticas: ¿el resultado final es correcto?
+- Código: ¿pasa las pruebas?
+
+El modelo de recompensa se reemplaza por un **verificador**. El resto del ciclo es igual.
+
+Así se entrenan muchos modelos de **razonamiento**, que escriben pasos intermedios antes de responder.
+
+::: {.notes}
+Bloque recortable: no entra en la evaluación.
+:::
+
+## Pedir bien: partes de un prompt
+
+:::: {.columns}
+::: {.column width="48%"}
+1. **Rol**: quién es el asistente
+2. **Tarea**: qué debe hacer
+3. **Contexto**: qué información usar
+4. **Reglas**: qué no debe hacer
+5. **Ejemplos**: uno o dos casos
+6. **Formato**: cómo entregar la salida
+:::
+::: {.column width="52%"}
+Si un programa va a leer la salida, pide **JSON con un esquema** y **valida siempre**:
+
+```{.python}
+class Plan(BaseModel):
+    nombre: str
+    precio_anual: float
+    precio_mensual: float
+
+plan = Plan.model_validate_json(texto)
+```
+:::
+::::
+
+Algunos servidores van más allá: **decodificación restringida**. En cada paso ponen en cero los tokens que romperían el formato.
+
+# Laboratorio {.divider}
+
+## Laboratorio (60 min)
+
+[Abrir en Colab](https://colab.research.google.com/github/eafit-ia/si3003-artificial-intelligence/blob/main/notebooks/class11/clase11_llms.ipynb){.external target="_blank"} · `notebooks/class11/clase11_llms.ipynb`
+
+1. **Un modelo de lenguaje en miniatura (25 min)**: programa el ciclo de generación y juega con la temperatura.
+2. **El asistente que inventa (25 min)**: pregúntale a un LLM real por CloudSync y haz que admita lo que no sabe.
+3. **Salida para programas (10 min)**: extrae datos como JSON y valídalos.
+
+Criterio: tu prompt logra **al menos 3 de 4** «no lo sé» en las preguntas de la empresa, **sin** dejar de responder la pregunta general.
+
+## Tarea: 3 ejercicios cortos (~45 min)
+
+`notebooks/class11/ejercicios/ejercicios_clase11.ipynb`
+
+| # | Función | Qué practica |
+|---|---|---|
+| 1 | `softmax_temperatura(logits, T)` | De logits a probabilidades |
+| 2 | `filtrar_top_p(probs, p)` | Cortar la cola y renormalizar |
+| 3 | `fusionar_par(corpus)` | Un paso de BPE |
+
+No necesitan API key ni internet. Se califica con pruebas ocultas.
+
+## Resumen
+
+- Un LLM predice el **siguiente token**; generar es repetir ese paso.
+- El texto entra como **subpalabras** (BPE) convertidas en vectores.
+- **Temperatura** y **top-p** deciden cómo elegimos; no hacen al modelo más veraz.
+- Un asistente es un predictor ajustado con instrucciones y preferencias.
+- El modelo solo sabe lo que vio al entrenar y lo que ponemos en el **contexto**.
+
+**Próxima clase**: RAG, o cómo poner los documentos correctos en ese contexto.
+
+## Créditos y licencia
+
+Material bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Las secciones de BPE, decodificación, plantillas de chat, alucinaciones, prompts y RLHF adaptan ideas de *Agentic AI: From First Principles to Production*, clases 01 y 04, de **Haggai Roitman** ([curso](https://haggair.github.io/agentic-ai-course/)), basado en *The Hitchhiker's Guide to Agentic AI* (arXiv:2606.24937), CC BY-SA 4.0. Cambios: selección, traducción, ejemplos y figuras nuevas.
+
+**Para leer más**
+
+- Vaswani et al., *Attention Is All You Need* (2017)
+- Sennrich et al., *Neural Machine Translation of Rare Words with Subword Units* (2016)
+- Holtzman et al., *The Curious Case of Neural Text Degeneration* (2020)
+- Ouyang et al., *Training Language Models to Follow Instructions with Human Feedback* (2022)

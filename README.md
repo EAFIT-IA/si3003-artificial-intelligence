@@ -62,7 +62,7 @@ The course is organized in **three modules**. Each module has **4 classes plus 1
 
 | Week | Class | Topic | Materials |
 |---|---|---|---|
-| 11 | Class 11 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase11.md) · [notebooks](notebooks/class11) |
+| 11 | Class 11 | Language models: from predicting text to chatting | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/clase11.html) · [notebook](notebooks/class11/clase11_llms.ipynb) · [exercises](notebooks/class11/ejercicios/ejercicios_clase11.ipynb) |
 | 12 | Class 12 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase12.md) · [notebooks](notebooks/class12) |
 | 13 | Class 13 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase13.md) · [notebooks](notebooks/class13) |
 | 14 | Class 14 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase14.md) · [notebooks](notebooks/class14) |
