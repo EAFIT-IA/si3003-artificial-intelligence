@@ -101,3 +101,10 @@ Every project has **explicit, verifiable correctness criteria**: public test cas
 - Reports emphasize **both conceptual understanding and implementation**.
 - The final project integrates a classical technique, a modern technique, and system-level design.
 - The use of generative AI tools is permitted, subject to transparency and academic integrity, as stated in the course policies.
+
+
+## License
+
+Original course material is licensed under [CC BY-SA 4.0](LICENSE): you may share and adapt it, also commercially, if you give credit, say what you changed and keep the same license.
+
+Third-party figures, papers, data, models and software are **not** covered and keep their own terms. See [THIRD_PARTY.md](THIRD_PARTY.md).
