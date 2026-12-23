@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="711.9pt" height="250.249375pt" viewBox="0 0 711.9 250.249375" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-23T17:20:07.214243</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 250.249375 
+L 711.9 250.249375 
+L 711.9 0 
+L 0 0 
+L 0 250.249375 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 7.2 225.549375 
+L 212.347059 225.549375 
+L 212.347059 25.965375 
+L 7.2 25.965375 
+L 7.2 225.549375 
+z
+" style="fill: none"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 16.524866 225.549375 
+L 56.74978 225.549375 
+L 56.74978 51.998071 
+L 16.524866 51.998071 
+z
+" clip-path="url(#p97259890ca)" style="fill: #3182bd"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 89.661073 225.549375 
+L 129.885986 225.549375 
+L 129.885986 138.773723 
+L 89.661073 138.773723 
+z
+" clip-path="url(#p97259890ca)" style="fill: #3182bd"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 162.797279 225.549375 
+L 203.022193 225.549375 
+L 203.022193 216.87181 
+L 162.797279 216.87181 
+z
+" clip-path="url(#p97259890ca)" style="fill: #3182bd"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="36.637323" y="239.686094" transform="rotate(-0 36.637323 239.686094)">gato</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="109.773529" y="239.686094" transform="rotate(-0 109.773529 239.686094)">perro</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="182.909736" y="239.686094" transform="rotate(-0 182.909736 239.686094)">ave</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="patch_6">
+    <path d="M 7.2 225.549375 
+L 212.347059 225.549375 
+" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="36.637323" y="46.791532" transform="rotate(-0 36.637323 46.791532)">2.0</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="109.773529" y="133.567184" transform="rotate(-0 109.773529 133.567184)">1.0</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="182.909736" y="211.665271" transform="rotate(-0 182.909736 211.665271)">0.1</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 16.8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="109.773529" y="19.965375" transform="rotate(-0 109.773529 19.965375)">logits  s</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_7">
+    <path d="M 253.376471 225.549375 
+L 458.523529 225.549375 
+L 458.523529 25.965375 
+L 253.376471 25.965375 
+L 253.376471 225.549375 
+z
+" style="fill: none"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 262.701337 225.549375 
+L 302.92625 225.549375 
+L 302.92625 51.998071 
+L 262.701337 51.998071 
+z
+" clip-path="url(#pa07542049a)" style="fill: #3182bd"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 335.837543 225.549375 
+L 376.062457 225.549375 
+L 376.062457 161.703418 
+L 335.837543 161.703418 
+z
+" clip-path="url(#pa07542049a)" style="fill: #3182bd"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 408.97375 225.549375 
+L 449.198663 225.549375 
+L 449.198663 199.591546 
+L 408.97375 199.591546 
+z
+" clip-path="url(#pa07542049a)" style="fill: #3182bd"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_8">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="282.813794" y="239.686094" transform="rotate(-0 282.813794 239.686094)">gato</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_9">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="355.95" y="239.686094" transform="rotate(-0 355.95 239.686094)">perro</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_10">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="429.086206" y="239.686094" transform="rotate(-0 429.086206 239.686094)">ave</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4"/>
+   <g id="patch_11">
+    <path d="M 253.376471 225.549375 
+L 458.523529 225.549375 
+" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="282.813794" y="46.791532" transform="rotate(-0 282.813794 46.791532)">7.39</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="355.95" y="156.496879" transform="rotate(-0 355.95 156.496879)">2.72</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="429.086206" y="194.385007" transform="rotate(-0 429.086206 194.385007)">1.11</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 16.8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="355.95" y="19.965375" transform="rotate(-0 355.95 19.965375)">eˢ  (todos positivos)</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_12">
+    <path d="M 499.552941 225.549375 
+L 704.7 225.549375 
+L 704.7 25.965375 
+L 499.552941 25.965375 
+L 499.552941 225.549375 
+z
+" style="fill: none"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 508.877807 225.549375 
+L 549.102721 225.549375 
+L 549.102721 51.998071 
+L 508.877807 51.998071 
+z
+" clip-path="url(#p3072d79088)" style="fill: #3182bd"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 582.014014 225.549375 
+L 622.238927 225.549375 
+L 622.238927 161.703418 
+L 582.014014 161.703418 
+z
+" clip-path="url(#p3072d79088)" style="fill: #3182bd"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 655.15022 225.549375 
+L 695.375134 225.549375 
+L 695.375134 199.591546 
+L 655.15022 199.591546 
+z
+" clip-path="url(#p3072d79088)" style="fill: #3182bd"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_7">
+     <g id="line2d_7"/>
+     <g id="text_15">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="528.990264" y="239.686094" transform="rotate(-0 528.990264 239.686094)">gato</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8"/>
+     <g id="text_16">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="602.126471" y="239.686094" transform="rotate(-0 602.126471 239.686094)">perro</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_9"/>
+     <g id="text_17">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111111" x="675.262677" y="239.686094" transform="rotate(-0 675.262677 239.686094)">ave</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6"/>
+   <g id="patch_16">
+    <path d="M 499.552941 225.549375 
+L 704.7 225.549375 
+" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="528.990264" y="46.791532" transform="rotate(-0 528.990264 46.791532)">0.66</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="602.126471" y="156.496879" transform="rotate(-0 602.126471 156.496879)">0.24</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="675.262677" y="194.385007" transform="rotate(-0 675.262677 194.385007)">0.10</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 16.8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="602.126471" y="19.965375" transform="rotate(-0 602.126471 19.965375)">dividir por la suma:  p</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p97259890ca">
+   <rect x="7.2" y="25.965375" width="205.147059" height="199.584"/>
+  </clipPath>
+  <clipPath id="pa07542049a">
+   <rect x="253.376471" y="25.965375" width="205.147059" height="199.584"/>
+  </clipPath>
+  <clipPath id="p3072d79088">
+   <rect x="499.552941" y="25.965375" width="205.147059" height="199.584"/>
+  </clipPath>
+ </defs>
+</svg>
