@@ -1,27 +1,27 @@
-# SI3003 course plan (2027-1)
+# SI3003 course plan
 
-This is the plan for the redesigned course: 16 weeks of one 3-hour session, organized as three modules of 4 classes plus 1 evaluation week, with week 16 as a buffer. It describes what each class covers and which materials it uses. Materials are built class by class, so a class listed here may not exist in the repository yet.
+This is the plan for the redesigned course: 16 weeks of one 3-hour session, organized as three modules of 4 classes plus 1 evaluation week, with week 16 as a buffer. It describes what each class covers and which materials it uses. Materials are built class by class. **Class 01 is the only finished class**; every other class is pending and may not exist in the repository yet.
 
 ## Course at a glance
 
-| Week | Module | Class | Topic |
-|---|---|---|---|
-| 1 | 1 Basics | 01 | Search: A* and adversarial search |
-| 2 | 1 Basics | 02 | Optimization: local search to gradient descent |
-| 3 | 1 Basics | 03 | Uncertainty: probability and Markov models |
-| 4 | 1 Basics | 04 | MDPs and reinforcement learning |
-| 5 | 1 Basics | Eval | Module 1 evaluation |
-| 6 | 2 Learning | 06 | How a network learns |
-| 7 | 2 Learning | 07 | Convolutional networks |
-| 8 | 2 Learning | 08 | Pretrained models |
-| 9 | 2 Learning | 09 | Attention and Transformers |
-| 10 | 2 Learning | Eval | Module 2 evaluation |
-| 11 | 3 Modern | 11 | Large language models |
-| 12 | 3 Modern | 12 | Retrieval-augmented generation (RAG) |
-| 13 | 3 Modern | 13 | Agents |
-| 14 | 3 Modern | 14 | Evaluating LLM systems (evals) |
-| 15 | 3 Modern | Eval | Module 3 evaluation: final project |
-| 16 | Buffer | — | Makeup class or catch-up |
+| Week | Module | Class | Topic | Status |
+|---|---|---|---|---|
+| 1 | 1 Basics | 01 | Search: A* and adversarial search | Done |
+| 2 | 1 Basics | 02 | Optimization: local search to gradient descent | Pending |
+| 3 | 1 Basics | 03 | Uncertainty: probability and Markov models | Pending |
+| 4 | 1 Basics | 04 | MDPs and reinforcement learning | Pending |
+| 5 | 1 Basics | Eval | Module 1 evaluation | Pending |
+| 6 | 2 Learning | 06 | How a network learns | Pending |
+| 7 | 2 Learning | 07 | Convolutional networks | Pending |
+| 8 | 2 Learning | 08 | Pretrained models | Pending |
+| 9 | 2 Learning | 09 | Attention and Transformers | Pending |
+| 10 | 2 Learning | Eval | Module 2 evaluation | Pending |
+| 11 | 3 Modern | 11 | Large language models | Pending |
+| 12 | 3 Modern | 12 | Retrieval-augmented generation (RAG) | Pending |
+| 13 | 3 Modern | 13 | Agents | Pending |
+| 14 | 3 Modern | 14 | Evaluating LLM systems (evals) | Pending |
+| 15 | 3 Modern | Eval | Module 3 evaluation: final project | Pending |
+| 16 | Buffer | — | Makeup class or catch-up | — |
 
 **The thread across modules.** Module 1 builds agents that search and optimize, then act under uncertainty and learn from reward. Module 2 learns functions from data with neural networks. Module 3 puts learned models back inside agents: LLM agents with tools.
 
