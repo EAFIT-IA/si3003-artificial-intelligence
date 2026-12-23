@@ -389,7 +389,7 @@ La señal: la pérdida de entrenamiento sigue bajando y la de **validación empi
 
 ## Laboratorio 2: lengua de señas (20 min)
 
-La misma red, ahora con fotos de manos: 24 letras del alfabeto de la lengua de señas americana (ASL).
+La misma red, ahora con fotos de manos: 24 letras del alfabeto de la lengua de señas americana (ASL). Entrena con **8 personas** y valida con **otras 2**.
 
 1. Entrena 20 épocas con los datos ASL-HG.
 2. Escribe **`mejor_epoca`**: ¿en qué época pararías?
@@ -404,6 +404,8 @@ Datos: [ASL-HG](https://doi.org/10.17632/j4y5w2c8w9.1), Pranto et al., CC BY 4.0
 :::
 
 ::: {.notes}
+Resultado esperado: 100 % en entrenamiento y cerca de 70 % en validación. La menor pérdida de validación suele salir en la época 1.
+La pérdida sube porque la red se equivoca cada vez con más confianza, aunque la exactitud casi no cambie.
 Bloque recortable. Si no alcanza el tiempo, mostrar las curvas al comienzo de la Clase 07.
 Al aplanar se pierde qué píxeles son vecinos: si se barajan los píxeles de todas las imágenes con la misma permutación, esta red aprende igual.
 :::
