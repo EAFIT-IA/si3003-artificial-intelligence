@@ -18,7 +18,7 @@ The course is organized in **three modules**. Each module has **4 classes plus 1
 | Module | Weeks | Classes | Evaluation |
 |---|---|---|---|
 | Module 1 — Basics | 1–5 | 1–4 | Week 5 |
-| Module 2 — _TBD_ | 6–10 | 6–9 | Week 10 |
+| Module 2 — Deep learning | 6–10 | 6–9 | Week 10 |
 | Module 3 — _TBD_ | 11–15 | 11–14 | Week 15 |
 | Buffer | 16 | — | — |
 
@@ -48,11 +48,11 @@ The course is organized in **three modules**. Each module has **4 classes plus 1
 | 4 | Class 04 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase04.md) · [notebooks](notebooks/class04) |
 | 5 | **Evaluation — Module 1** | _TBD_ | [workshops](workshops/module1) |
 
-### Module 2 — _TBD_ (Weeks 6–10)
+### Module 2 — Deep learning (Weeks 6–10)
 
 | Week | Class | Topic | Materials |
 |---|---|---|---|
-| 6 | Class 06 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase06.md) · [notebooks](notebooks/class06) |
+| 6 | Class 06 | How a network learns: gradient descent, backpropagation, classification and overfitting | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/clase06.html) · [notebook](notebooks/class06/clase06_como_aprende_una_red.ipynb) · [exercises](notebooks/class06/ejercicios/ejercicios_clase06.ipynb) |
 | 7 | Class 07 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase07.md) · [notebooks](notebooks/class07) |
 | 8 | Class 08 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase08.md) · [notebooks](notebooks/class08) |
 | 9 | Class 09 | _TBD_ | [slides](https://eafit-ia.github.io/si3003-artificial-intelligence/slides/?p=clase09.md) · [notebooks](notebooks/class09) |

@@ -1,6 +1,6 @@
 # SI3003 course plan
 
-This is the plan for the redesigned course: 16 weeks of one 3-hour session, organized as three modules of 4 classes plus 1 evaluation week, with week 16 as a buffer. It describes what each class covers and which materials it uses. Materials are built class by class. **Class 01 is the only finished class**; every other class is pending and may not exist in the repository yet.
+This is the plan for the redesigned course: 16 weeks of one 3-hour session, organized as three modules of 4 classes plus 1 evaluation week, with week 16 as a buffer. It describes what each class covers and which materials it uses. Materials are built class by class. **Classes 01 and 06 are finished**; every other class is pending and may not exist in the repository yet.
 
 ## Course at a glance
 
@@ -11,7 +11,7 @@ This is the plan for the redesigned course: 16 weeks of one 3-hour session, orga
 | 3 | 1 Basics | 03 | Uncertainty: probability and Markov models | Pending |
 | 4 | 1 Basics | 04 | MDPs and reinforcement learning | Pending |
 | 5 | 1 Basics | Eval | Module 1 evaluation | Pending |
-| 6 | 2 Learning | 06 | How a network learns | Pending |
+| 6 | 2 Learning | 06 | How a network learns | Done |
 | 7 | 2 Learning | 07 | Convolutional networks | Pending |
 | 8 | 2 Learning | 08 | Pretrained models | Pending |
 | 9 | 2 Learning | 09 | Attention and Transformers | Pending |

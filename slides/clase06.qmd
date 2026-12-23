@@ -1,0 +1,443 @@
+---
+title: "SI3003 - Inteligencia Artificial"
+subtitle: "Clase 06 — Cómo aprende una red neuronal"
+author: "Prof. Juan David Martínez Vargas"
+format:
+  revealjs:
+    toc: false
+    auto-stretch: false
+---
+
+## Hoy
+
+- Aprender de los datos: cuándo vale la pena
+- De una recta a una red: neurona, capas, activaciones
+- Retropropagación (*backpropagation*)
+- Clasificación: softmax y entropía cruzada
+- **Laboratorio 1**: reconocer dígitos con PyTorch
+- Sobreajuste (*overfitting*)
+- **Laboratorio 2**: lengua de señas
+
+::: {.key}
+Al final podrás entrenar un clasificador en PyTorch, explicar cada línea del ciclo de entrenamiento y reconocer el sobreajuste en las curvas.
+:::
+
+::: {.notes}
+Tiempos: datos 0:00–0:20 · recta a red 0:20–0:55 · retropropagación 0:55–1:20 · descanso 1:20–1:30 ·
+clasificación 1:30–1:50 · lab 1 1:50–2:30 · sobreajuste 2:30–2:40 · lab 2 2:40–3:00 (recortable).
+Lectura previa, no se da en clase: historia de la IA y del deep learning.
+Pedir que abran el notebook en Colab desde ya, con GPU.
+:::
+
+# Aprender de los datos {.divider}
+
+## ¿Quién escribe las reglas?
+
+![](figures/clase06/reglas-vs-datos.svg){fig-align="center" width="70%"}
+
+::: {.question}
+¿Cómo escribirías a mano las reglas para saber si una foto tiene un gato?
+:::
+
+::: {.notes}
+Dejar que propongan reglas ("tiene orejas puntudas") y buscar contraejemplos.
+La búsqueda del Módulo 1 es programación clásica: nosotros escribimos el modelo del problema.
+:::
+
+## ¿Cuándo usar deep learning?
+
+| Situación | ¿Qué usar? |
+|---|---|
+| Puedes escribir las reglas y son estables (calcular un impuesto) | Programación clásica |
+| Pocos datos, en tabla, y hay que explicar cada decisión | Modelos simples (regresión, árboles) |
+| Imágenes, audio o texto, con muchos ejemplos | **Deep learning** |
+| Un error es muy costoso y nadie revisa la salida | Con mucho cuidado, o no usarlo |
+
+::: {.key}
+Regla práctica: si una persona lo hace casi sin pensar, pero no sabe explicar cómo, es un buen candidato.
+:::
+
+## Los datos: entradas y etiquetas
+
+:::: {.columns}
+::: {.column width="55%"}
+![](figures/clase06/mnist-muestra.svg){width="100%"}
+:::
+::: {.column width="45%"}
+**MNIST**: 70 000 dígitos escritos a mano.
+
+- **Entrada** $x$: imagen de 28×28 píxeles
+- **Etiqueta** (*label*) $y$: el dígito, de 0 a 9
+- **Entrenamiento**: 60 000, para aprender
+- **Validación**: 10 000, para comprobar
+
+La red nunca aprende de los datos de validación.
+:::
+::::
+
+::: {.credits}
+Datos: MNIST, Y. LeCun, C. Cortes y C. Burges.
+:::
+
+# De una recta a una red {.divider}
+
+## El modelo más simple: una recta
+
+$$\hat{y} = m x + b \qquad\qquad \text{MSE} = \frac{1}{N} \sum_{i=1}^{N} (\hat{y}_i - y_i)^2$$
+
+![](figures/clase06/recta-mse.svg){fig-align="center" width="64%"}
+
+La **pérdida** (*loss*) resume en un número qué tan mal está el modelo. **Aprender es bajarla.**
+
+::: {.notes}
+Demo 0.1 del notebook: mover m y b a mano. Preguntar cuántas perillas tendría una red de verdad (hoy: 669 706).
+:::
+
+## Repaso de la Clase 02: descenso por gradiente
+
+El gradiente dice hacia dónde **sube** la pérdida; nos movemos al contrario:
+
+$$m \leftarrow m - \eta \frac{\partial L}{\partial m} \qquad\qquad b \leftarrow b - \eta \frac{\partial L}{\partial b}$$
+
+![](figures/clase06/tasas.svg){fig-align="center" width="70%"}
+
+$\eta$ es la **tasa de aprendizaje** (*learning rate*): la primera perilla que se ajusta cuando algo no entrena.
+
+## La recta aprende
+
+::: {style="display: flex; justify-content: center;"}
+{{< video media/clase06/DescensoGradiente.mp4 width="920" height="518" >}}
+:::
+
+::: {.notes}
+Tasa 0.2. Los primeros pasos rebotan entre las paredes del valle; después baja lento por el fondo.
+En 150 pasos llega cerca de m = 2, b = 1.
+Demo 0.2 del notebook: probar lr = 0.6 y ver que diverge.
+:::
+
+## Lotes, pasos y épocas
+
+Calcular el gradiente con 60 000 imágenes para dar **un** paso es muy caro.
+
+- **Lote** (*batch*): un grupo pequeño de ejemplos, por ejemplo 64.
+- **Paso** (*step*): calcular el gradiente con un lote y mover los pesos.
+- **Época** (*epoch*): pasar una vez por todos los datos.
+
+::: {.question}
+Con 60 000 imágenes y lotes de 64, ¿cuántos pasos hay en una época?
+:::
+
+El **optimizador** decide cómo usar el gradiente. Hoy: **Adam**, que adapta el tamaño del paso para cada peso.
+
+::: {.notes}
+60 000 / 64 = 937.5, o sea 938 pasos (el último lote es más pequeño).
+El gradiente de un lote es ruidoso, pero apunta más o menos bien y es mucho más barato.
+:::
+
+## La neurona
+
+:::: {.columns}
+::: {.column width="58%"}
+![](figures/clase06/neurona.svg){width="100%"}
+:::
+::: {.column width="42%"}
+$$a = g\left(\sum_i w_i x_i + b\right)$$
+
+- $w_i$: **pesos** (*weights*)
+- $b$: **sesgo** (*bias*)
+- $g$: **activación**
+
+La recta $mx + b$ es una neurona con una entrada y sin activación.
+:::
+::::
+
+## Funciones de activación
+
+![](figures/clase06/activaciones.svg){fig-align="center" width="88%"}
+
+- **ReLU** (*rectified linear unit*): la opción por defecto en capas ocultas. Barata, y su derivada es 0 o 1.
+- **Sigmoide**: lleva cualquier número al intervalo (0, 1). Útil a la salida para respuestas de sí o no.
+
+## ¿Para qué la activación?
+
+![](figures/clase06/sin-activacion.svg){fig-align="center" width="58%"}
+
+Sin ella, dos capas se reducen a una: $\;W_2 (W_1 x + b_1) + b_2 = \underbrace{W_2 W_1}_{W} x + \underbrace{W_2 b_1 + b_2}_{b}$
+
+::: {.question}
+¿Por qué añadir capas lineales sin activación no crea una función no lineal?
+:::
+
+::: {.caption}
+Las dos redes se entrenaron igual: 1 500 pasos de Adam con los mismos 60 puntos.
+:::
+
+## Una red para MNIST
+
+![](figures/clase06/red-mnist.svg){fig-align="center" width="78%"}
+
+En naranja, los parámetros de cada capa: $784 \cdot 512 + 512 = 401\,920$. En total, **669 706** perillas.
+
+::: {.notes}
+512 · 512 + 512 = 262 656 y 512 · 10 + 10 = 5 130.
+No se pueden mover a mano: hay que calcular 669 706 derivadas en cada paso. Eso hace la retropropagación.
+:::
+
+# Retropropagación {.divider}
+
+## Una red mínima, con números
+
+![](figures/clase06/grafo-backprop.svg){fig-align="center" width="76%"}
+
+**Hacia adelante** (*forward*): $z = 0.5 \cdot 2 + 1 = 2$, $\;a = \text{ReLU}(2) = 2$, $\;\hat{y} = -1 \cdot 2 + 3 = 1$, $\;L = (1 - 3)^2 = 4$
+
+::: {.question}
+Si aumento un poquito $w_1$, ¿la pérdida sube o baja? ¿Cuánto?
+:::
+
+## Hacia atrás: la regla de la cadena
+
+Cada nodo recibe la derivada del siguiente y la multiplica por la suya:
+
+:::: {.columns}
+::: {.column width="50%"}
+$$
+\begin{aligned}
+\frac{\partial L}{\partial \hat{y}} &= 2(\hat{y} - y) = -4 \\[4pt]
+\frac{\partial L}{\partial a} &= \frac{\partial L}{\partial \hat{y}} \cdot w_2 = 4 \\[4pt]
+\frac{\partial L}{\partial z} &= \frac{\partial L}{\partial a} \cdot \text{ReLU}'(z) = 4
+\end{aligned}
+$$
+:::
+::: {.column width="50%"}
+$$
+\begin{aligned}
+\frac{\partial L}{\partial w_2} &= \frac{\partial L}{\partial \hat{y}} \cdot a = -8 \\[4pt]
+\frac{\partial L}{\partial b_2} &= \frac{\partial L}{\partial \hat{y}} = -4 \\[4pt]
+\frac{\partial L}{\partial w_1} &= \frac{\partial L}{\partial z} \cdot x = 8 \\[4pt]
+\frac{\partial L}{\partial b_1} &= \frac{\partial L}{\partial z} = 4
+\end{aligned}
+$$
+:::
+::::
+
+::: {.key}
+Los resultados intermedios se reutilizan: **una sola pasada hacia atrás** da todas las derivadas.
+:::
+
+::: {.notes}
+Hacerlo en el tablero antes de mostrar la diapositiva. Pedir que calculen dL/dw1 en parejas.
+:::
+
+## Los gradientes fluyen hacia atrás
+
+::: {style="display: flex; justify-content: center;"}
+{{< video media/clase06/Retropropagacion.mp4 width="860" height="484" >}}
+:::
+
+::: {.question}
+Si $z$ fuera negativo, ¿cuánto valdrían $\partial L / \partial w_1$ y $\partial L / \partial b_1$?
+:::
+
+::: {.notes}
+Cero: la ReLU está apagada y no deja pasar el gradiente. Con este ejemplo, esa neurona no aprende.
+:::
+
+## Lo mismo en PyTorch
+
+::: {style="font-size: 1.3em;"}
+```{.python}
+x, y = torch.tensor(2.0), torch.tensor(3.0)
+w1, b1, w2, b2 = (torch.tensor(v, requires_grad=True) for v in (0.5, 1.0, -1.0, 3.0))
+
+a = torch.relu(w1 * x + b1)      # hacia adelante: PyTorch anota cada operación
+y_hat = w2 * a + b2
+L = (y_hat - y) ** 2
+
+L.backward()                     # hacia atrás: regla de la cadena sobre lo anotado
+w1.grad, b1.grad, w2.grad, b2.grad     # 8, 4, -8, -4
+```
+:::
+
+::: {.key}
+`backward()` **calcula** gradientes; no mueve los pesos. Además los **acumula** en `.grad`: hay que borrarlos antes del siguiente paso.
+:::
+
+::: {.notes}
+Demo 0.3 del notebook: a mano y con PyTorch, lado a lado.
+Que corran la celda de descarga de ASL (Parte 2) antes de salir al descanso.
+:::
+
+# Descanso (10 min) {.divider}
+
+# Clasificación {.divider}
+
+## De números a probabilidades: softmax
+
+La red termina en un número por clase, los **logits** $s$. Softmax los convierte en probabilidades:
+
+$$p_c = \frac{e^{s_c}}{\sum_k e^{s_k}}$$
+
+![](figures/clase06/softmax.svg){fig-align="center" width="68%"}
+
+Todas quedan entre 0 y 1 y suman 1. La clase con el logit más grande sigue siendo la más probable.
+
+## La pérdida: entropía cruzada
+
+:::: {.columns}
+::: {.column width="55%"}
+![](figures/clase06/entropia-cruzada.svg){width="100%"}
+:::
+::: {.column width="45%"}
+$$L = -\ln p_{\text{correcta}}$$
+
+- Seguro y acierta: casi 0
+- Duda: pérdida media
+- **Seguro y se equivoca: castigo enorme**
+
+En PyTorch, `nn.CrossEntropyLoss()` recibe los **logits**: el softmax va por dentro.
+:::
+::::
+
+::: {.question}
+Una red sin entrenar reparte la probabilidad por igual entre 10 clases. ¿Cuánto vale su pérdida?
+:::
+
+::: {.notes}
+-ln(1/10) = 2.30. Sirve para verificar: si la primera pérdida es muy distinta, hay un error en el código.
+Error común: poner nn.Softmax al final del modelo y además usar CrossEntropyLoss.
+:::
+
+## ¿Pérdida o exactitud?
+
+- **Exactitud** (*accuracy*): fracción de aciertos. Es lo que nos importa a nosotros.
+- **Pérdida**: es lo que el gradiente puede bajar.
+
+La exactitud cambia a saltos: si muevo un poquito un peso, casi siempre queda igual y su derivada es 0. Por eso no sirve para entrenar.
+
+::: {.question}
+En MNIST, ¿cuáles son la entrada, la etiqueta, la pérdida y la métrica de validación?
+:::
+
+## El ciclo de entrenamiento
+
+::: {style="font-size: 1.3em;"}
+```{.python}
+for epoca in range(epocas):
+    for x, y in train_loader:
+        logits = modelo(x)               # 1. predecir
+        perdida = perdida_fn(logits, y)  # 2. medir el error
+        optimizador.zero_grad()          # 3. borrar gradientes viejos
+        perdida.backward()               # 4. retropropagar
+        optimizador.step()               # 5. mover los pesos
+```
+:::
+
+::: {.key}
+Estas cinco líneas entrenan desde la red de hoy hasta un modelo de lenguaje. Cambian el modelo y los datos, no el ciclo.
+:::
+
+# Laboratorio 1 {.divider}
+
+## Laboratorio 1: MNIST (40 min)
+
+[Abrir en Colab](https://colab.research.google.com/github/eafit-ia/si3003-artificial-intelligence/blob/main/notebooks/class06/clase06_como_aprende_una_red.ipynb){.external target="_blank"} · `notebooks/class06/clase06_como_aprende_una_red.ipynb`
+
+1. **`crear_modelo`**: la red 784 → 512 → 512 → 10.
+2. **`paso`**: las cinco líneas del ciclo.
+3. **`exactitud`**: la fracción de aciertos.
+4. Entrena 5 épocas, mira los errores y guarda el modelo.
+
+Criterio: más de **97 %** de exactitud en validación.
+
+::: {.notes}
+En una GPU o CPU normal cada época toma pocos segundos.
+Si alguien se atasca en paso, volver a la diapositiva del ciclo.
+Quien termine antes: sección 1.5 del notebook, entrenar con solo 500 imágenes.
+:::
+
+# Sobreajuste {.divider}
+
+## La misma red, con menos datos
+
+![](figures/clase06/curvas-sobreajuste.svg){fig-align="center" width="70%"}
+
+::: {.question}
+¿Por qué acertar en entrenamiento no demuestra que el modelo generaliza?
+:::
+
+::: {.notes}
+Con 500 imágenes: 100 % en entrenamiento y cerca de 85 % en validación.
+La pérdida de validación deja de bajar cerca de la época 6 y luego sube.
+:::
+
+## Reconocer el sobreajuste
+
+**Sobreajuste** (*overfitting*): la red memoriza los ejemplos en vez de aprender el patrón.
+
+| Entrenamiento | Validación | Diagnóstico | Qué probar |
+|---|---|---|---|
+| Mal | Mal | Subajuste (*underfitting*) | Más épocas, red más grande, otra tasa |
+| Bien | Mal | **Sobreajuste** | Más datos, parar antes, red más simple |
+| Bien | Bien | Generaliza | Probar con datos realmente nuevos |
+
+::: {.key}
+La señal: la pérdida de entrenamiento sigue bajando y la de **validación empieza a subir**. Ahí se para (*early stopping*).
+:::
+
+# Laboratorio 2 {.divider}
+
+## Laboratorio 2: lengua de señas (20 min)
+
+La misma red, ahora con fotos de manos: 24 letras del alfabeto de la lengua de señas americana (ASL).
+
+1. Entrena 20 épocas con los datos ASL-HG.
+2. Escribe **`mejor_epoca`**: ¿en qué época pararías?
+3. Compara la distancia entre entrenamiento y validación con la de MNIST.
+
+::: {.question}
+¿Qué información espacial se pierde al aplanar la imagen?
+:::
+
+::: {.credits}
+Datos: [ASL-HG](https://doi.org/10.17632/j4y5w2c8w9.1), Pranto et al., CC BY 4.0.
+:::
+
+::: {.notes}
+Bloque recortable. Si no alcanza el tiempo, mostrar las curvas al comienzo de la Clase 07.
+Al aplanar se pierde qué píxeles son vecinos: si se barajan los píxeles de todas las imágenes con la misma permutación, esta red aprende igual.
+:::
+
+## Tarea: 3 ejercicios cortos (~45 min)
+
+`notebooks/class06/ejercicios/ejercicios_clase06.ipynb`
+
+| # | Función | Qué practica |
+|---|---|---|
+| 1 | `red_dos_capas(X, W1, b1, W2, b2)` | Hacia adelante, con todo el lote a la vez |
+| 2 | `entropia_cruzada(logits, y)` | Softmax y pérdida, sin desbordarse |
+| 3 | `paso_neurona(X, y, w, b, lr)` | Derivar el gradiente y dar un paso |
+
+: {tbl-colwidths="[6,47,47]"}
+
+Cada ejercicio trae su firma, un ejemplo y pruebas públicas. Se califica con pruebas ocultas.
+
+## Resumen
+
+- Aprender es **bajar una pérdida** moviendo los pesos en contra del gradiente.
+- Una red son neuronas en capas; sin **activación**, todas las capas valen por una.
+- La **retropropagación** obtiene todas las derivadas en una pasada, con la regla de la cadena.
+- Para clasificar: logits, **softmax** y **entropía cruzada**.
+- Bien en entrenamiento y mal en validación es **sobreajuste**.
+
+**Lecturas**: Russell & Norvig, cap. 21.1, 21.2 y 21.4 · [Fundamentals of Deep Learning](https://github.com/NVDLI/fundamentals-of-deep-learning), notebooks 01 y 02 · Historia de la IA: Russell & Norvig, cap. 1.3.
+
+**Próxima clase**: redes convolucionales, que miran la imagen sin aplanarla.
+
+## Créditos
+
+Esta clase adapta la estructura, los ejemplos de la recta y los laboratorios de [*Fundamentals of Deep Learning*](https://github.com/NVDLI/fundamentals-of-deep-learning), © 2026 NVIDIA CORPORATION & AFFILIATES. Texto bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y código bajo [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+**Cambios**: traducción al español, menos contenido, figuras y animaciones nuevas, y la sección de retropropagación, que no está en el original.
+
+NVIDIA no patrocina ni avala este curso.

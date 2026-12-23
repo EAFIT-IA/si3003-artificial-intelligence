@@ -102,3 +102,6 @@ $code-block-bg: #f6f6f6;
 
 .reveal table { font-size: 0.75em; }
 .reveal video { display: block; margin: 0 auto; max-height: 520px; }
+/* video.js: sin franja negra alrededor de las animaciones (reveal limita el video al 95 %) */
+.reveal .video-js { background-color: transparent; }
+.reveal .video-js video { max-width: 100%; }
