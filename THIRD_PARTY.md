@@ -44,8 +44,12 @@ Paths are relative to `slides/`. The same figures also appear in `slides_pdf/`.
 
 ## Rules for new material
 
-- Do not add NVIDIA Deep Learning Institute (DLI) slides, notebooks or images. Link to the
-  official course instead.
+- Material from NVIDIA's [Fundamentals of Deep Learning](https://github.com/NVDLI/fundamentals-of-deep-learning)
+  repository may be adapted. Its README licenses text and NVIDIA-created media under CC BY 4.0
+  and code under Apache 2.0. Credit NVIDIA, link the license, say what changed, and keep the
+  Apache notices on code. Do not copy NVIDIA logos or the DLI header image, and check
+  `THIRD_PARTY_NOTICES.md` there before reusing an item from someone else.
+- For any other NVIDIA Deep Learning Institute (DLI) content, link to it instead of copying it.
 - Slides adapted from *Agentic AI: From First Principles to Production* (Haggai Roitman,
   [CC BY-SA 4.0](https://haggair.github.io/agentic-ai-course/)) must credit the author, link
   the license and say what changed.
